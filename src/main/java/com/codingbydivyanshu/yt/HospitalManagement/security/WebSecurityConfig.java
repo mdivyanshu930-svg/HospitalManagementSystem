@@ -29,6 +29,10 @@ import static com.codingbydivyanshu.yt.HospitalManagement.type.PermissionType.AP
 import static com.codingbydivyanshu.yt.HospitalManagement.type.PermissionType.USER_MANAGE;
 import static com.codingbydivyanshu.yt.HospitalManagement.type.RoleType.*;
 import static com.codingbydivyanshu.yt.HospitalManagement.type.PermissionType.*;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import java.util.List;
 
 @Slf4j
 @Configuration
@@ -44,14 +48,17 @@ public class WebSecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity)throws Exception{
           httpSecurity
                 .csrf(csrfConfig -> csrfConfig.disable())
+                  .cors(Customizer.withDefaults())
                 .sessionManagement
                         (sessionConfig -> sessionConfig
                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**", "/public/**")
                         .permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         .requestMatchers("/admin/**").hasRole(ADMIN.name())
+                        .requestMatchers("/patient/**").hasRole("PATIENT")
                         .requestMatchers("/doctor/**").hasAnyRole(DOCTOR.name(), ADMIN.name())
                         .requestMatchers(HttpMethod.DELETE,"/admin/**")
                         .hasAnyAuthority(APPOINTMENT_DELETE.name(),USER_MANAGE.name())
@@ -83,6 +90,29 @@ public class WebSecurityConfig {
         //         .formLogin(Customizer.withDefaults());
         return httpSecurity.build();
 
+    }
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        configuration.setAllowedOrigins(List.of(
+                "http://127.0.0.1:5500",
+                "http://localhost:5500"
+        ));
+
+        configuration.setAllowedMethods(List.of(
+                "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"
+        ));
+
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration("/**", configuration);
+
+        return source;
     }
 
 

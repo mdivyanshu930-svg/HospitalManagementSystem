@@ -10,6 +10,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 
 public class Patientdto {
+    private Long id;
     private String name;
     private String email;
     private LocalDate DOB;

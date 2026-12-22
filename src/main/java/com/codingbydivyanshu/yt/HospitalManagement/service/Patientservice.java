@@ -54,5 +54,8 @@ public class Patientservice {
         patientRepository.deleteById(id);
         return Patient;
     }
+    public long getTotalPatients() {
+        return patientRepository.count();
+    }
 
 }

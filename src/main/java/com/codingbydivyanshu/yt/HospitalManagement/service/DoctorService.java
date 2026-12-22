@@ -9,6 +9,7 @@ import com.codingbydivyanshu.yt.HospitalManagement.config.Mapperconfigu;
 import com.codingbydivyanshu.yt.HospitalManagement.entity.Doctor;
 import com.codingbydivyanshu.yt.HospitalManagement.entity.User;
 import com.codingbydivyanshu.yt.HospitalManagement.type.RoleType;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,8 +29,11 @@ public class DoctorService {
         List<Doctordto> doctordtos=doctor.stream().map(doctor1 -> modelMapper.map(doctor1,Doctordto.class)).toList();
         return doctordtos;
     }
+    public long getTotalDoctors() {
+        return doctorRepository.count();
+    }
 //(hasrole('ADMIN')OR hasrole('DOCTOR'AND #doctorId==authentication.principle.id)")
-    @PreAuthorize("hasrole('ADMIN')")
+@Transactional
     public Doctordto addonboarddoctor(OnboardDoctorRequestDto onboardDoctorRequestDto) {
         User user=userRepository.findById(onboardDoctorRequestDto.getUserId()).orElseThrow();
         if(doctorRepository.existsById(onboardDoctorRequestDto.getUserId())){

@@ -35,9 +35,14 @@ public class User implements UserDetails {
     private String providerId;
     @Enumerated(EnumType.STRING)
     private AuthProviderType providerType;
-    @ElementCollection(fetch =FetchType.EAGER)
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "user_roles",
+            joinColumns = @JoinColumn(name = "user_id")
+    )
     @Enumerated(EnumType.STRING)
-    Set<RoleType>roleTypes=new HashSet<>();
+    @Column(name = "role_type")
+    private Set<RoleType> roleTypes = new HashSet<>();
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

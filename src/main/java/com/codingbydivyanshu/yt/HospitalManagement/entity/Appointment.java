@@ -27,7 +27,7 @@ public class Appointment {
     @ToString.Exclude
     @ManyToOne
     @JoinColumn(name="patient_id",nullable = false)
-    private patient Patient ;
+    private patient patient ;
     @ToString.Exclude
     @ManyToOne
     @JoinColumn(nullable = false)

@@ -36,15 +36,22 @@ public class AuthService {
     private final PatientRepository patientRepository;
     public LoginResponseDto login(LoginRequestDto loginRequestDto){
         Authentication authentication=authenticationManager
-                .authenticate(new UsernamePasswordAuthenticationToken
-                (loginRequestDto.getUsername(),loginRequestDto.getPassword()));
-        User user=(User) authentication.getPrincipal();
-        String token=authUtil.generateAccessToken(user);
-        return new LoginResponseDto(token,user.getId());
-
+            .authenticate(new UsernamePasswordAuthenticationToken
+                    (loginRequestDto.getUsername(),loginRequestDto.getPassword()));
+        User user=(User)authentication.getPrincipal();
+        String Token=authUtil.generateAccessToken(user);
+        return new LoginResponseDto(Token, user.getId(), user.getRoleTypes());
     }
     public SignUpResponsedto signup(SignuprequestDto signuprequestdto){
-        User user =signUpInternal(signuprequestdto,AuthProviderType.EMAIL,null);
+        System.out.println("Username: " + signuprequestdto.getUsername());
+        System.out.println("Name: " + signuprequestdto.getName());
+
+        User user = signUpInternal(
+                signuprequestdto,
+                AuthProviderType.EMAIL,
+                null
+        );
+
         return new SignUpResponsedto(user.getId(), user.getUsername());
     }
 
@@ -63,9 +70,17 @@ public class AuthService {
 
          }
         userRepository.save(user);
-         patient Patient= patient.builder().name(signuprequestdto.getName())
-                 .email(signuprequestdto.getUsername()).user(user).build();
+        if (signuprequestdto.getRoleTypes() != null &&
+                signuprequestdto.getRoleTypes().contains(RoleType.PATIENT)) {
+
+            patient Patient = patient.builder()
+                    .name(signuprequestdto.getName())
+                    .email(signuprequestdto.getUsername())
+                    .user(user)
+                    .build();
+
             patientRepository.save(Patient);
+        }
         return user;
 
     }
@@ -94,7 +109,7 @@ public class AuthService {
         else {
             throw new BadCredentialsException("This email is already exists with provider"+emailuser.getProviderType());
         }
-        LoginResponseDto loginResponseDto=new LoginResponseDto(authUtil.generateAccessToken(user), user.getId());
+    LoginResponseDto loginResponseDto = new LoginResponseDto(authUtil.generateAccessToken(user), user.getId(), user.getRoleTypes());
         return ResponseEntity.ok(loginResponseDto);
         //save the provider id and provider type info with user
         //if user as an account: directly login,otherwise signup then login
